@@ -1,591 +1,334 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CSE-AIML II/II Attendance Tracker</title>
-  <meta name="theme-color" content="#3730a3" />
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: #f4f6fb;
-      color: #0f172a;
-      padding: 16px;
-      padding-bottom: 84px;
-    }
-    .app {
-      max-width: 780px;
-      margin: 0 auto;
-    }
-    header {
-      background: #3730a3;
-      color: #ffffff;
-      padding: 16px 18px;
-      border-radius: 14px;
-      margin-bottom: 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-    header h1 { font-size: 18px; font-weight: 700; }
-    header p { font-size: 12px; color: #c7d2fe; margin-top: 2px; }
-    .tabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-    .tab-btn {
-      padding: 10px;
-      border: 1px solid #cbd5e1;
-      background: #ffffff;
-      color: #334155;
-      border-radius: 10px;
-      font-weight: 600;
-      font-size: 13px;
-      cursor: pointer;
-    }
-    .tab-btn.active {
-      background: #3730a3;
-      color: #ffffff;
-      border-color: #3730a3;
-    }
-    .card {
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 12px;
-    }
-    .date-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .date-controls {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-    button, input[type="date"] {
-      font-family: inherit;
-      font-size: 13px;
-      border-radius: 8px;
-      border: 1px solid #cbd5e1;
-      padding: 7px 11px;
-      background: #ffffff;
-      color: #0f172a;
-      cursor: pointer;
-    }
-    button:hover { background: #f8fafc; }
-    .btn-primary {
-      background: #3730a3;
-      color: #ffffff;
-      border-color: #3730a3;
-      font-weight: 600;
-    }
-    .btn-primary:hover { background: #312e81; }
-    .btn-primary:disabled {
-      background: #94a3b8;
-      border-color: #94a3b8;
-      cursor: not-allowed;
-    }
-    .day-tag {
-      background: #eef2ff;
-      color: #3730a3;
-      font-weight: 700;
-      font-size: 12px;
-      padding: 6px 10px;
-      border-radius: 8px;
-    }
-    .bulk-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px solid #f1f5f9;
-    }
-    .period-item {
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    @media (min-width: 600px) {
-      .period-item {
-        flex-direction: row;
-        align-items: center;
-        justify-content: space-between;
-      }
-    }
-    .period-meta { font-size: 11px; color: #64748b; }
-    .period-title { font-size: 14px; font-weight: 700; color: #0f172a; margin-top: 2px; }
-    .period-sub { font-size: 12px; color: #475569; }
-    .status-group {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-    }
-    .st-btn {
-      padding: 7px 10px;
-      font-size: 12px;
-      font-weight: 600;
-      border-radius: 8px;
-      border: 1px solid #cbd5e1;
-      background: #ffffff;
-    }
-    .st-btn.active-present { background: #16a34a; color: #ffffff; border-color: #16a34a; }
-    .st-btn.active-absent  { background: #dc2626; color: #ffffff; border-color: #dc2626; }
-    .st-btn.active-noclass { background: #d97706; color: #ffffff; border-color: #d97706; }
-    .save-bar {
-      position: fixed;
-      left: 0; right: 0; bottom: 0;
-      background: #ffffff;
-      border-top: 1px solid #cbd5e1;
-      padding: 10px 16px;
-      z-index: 20;
-    }
-    .save-bar-inner {
-      max-width: 780px;
-      margin: 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .save-status { font-size: 12px; font-weight: 600; color: #334155; }
-    .subj-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 10px;
-    }
-    @media (min-width: 600px) {
-      .subj-grid { grid-template-columns: 1fr 1fr; }
-    }
-    .subj-card {
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 12px;
-      padding: 12px;
-    }
-    .subj-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-    .subj-code { font-weight: 700; font-size: 14px; }
-    .subj-pct { font-weight: 700; font-size: 13px; color: #3730a3; }
-    .subj-name { font-size: 12px; color: #475569; margin: 2px 0 6px; }
-    .subj-counts { font-size: 11px; color: #334155; }
-    .hist-item {
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-    .hidden { display: none; }
-    .toast {
-      position: fixed;
-      top: 16px;
-      right: 16px;
-      background: #0f172a;
-      color: #ffffff;
-      padding: 9px 14px;
-      border-radius: 9px;
-      font-size: 12px;
-      font-weight: 600;
-      z-index: 40;
-      display: none;
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSE-AIML II/II Attendance Tracker</title>
+    <meta name="theme-color" content="#4338ca">
+    <meta name="description" content="7-period daily attendance tracker for CSE-AIML II/II (ALIET, 2026-27)">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="AIML Attendance">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" sizes="192x192" href="icons/icon-192.png">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar for clean mobile & desktop feel */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .tap-highlight-transparent {
+            -webkit-tap-highlight-color: transparent;
+        }
+    </style>
 </head>
-<body>
-  <div id="toast" class="toast">Saved</div>
+<body class="bg-slate-50 text-slate-900 font-sans antialiased min-h-screen flex flex-col tap-highlight-transparent">
 
-  <div class="app">
-    <header>
-      <div>
-        <h1>CSE-AIML II/II Attendance</h1>
-        <p>ALIET • 7 Periods / Day (Mon–Sat)</p>
-      </div>
-      <button onclick="exportSimpleCSV()">Export CSV</button>
+    <!-- Top Header -->
+    <header class="bg-gradient-to-r from-indigo-700 via-indigo-600 to-blue-600 text-white shadow-md sticky top-0 z-30">
+        <div class="max-w-4xl mx-auto px-4 py-3.5 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="bg-white/15 backdrop-blur-sm p-2 rounded-xl border border-white/20">
+                    <i data-lucide="graduation-cap" class="w-6 h-6 text-white"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-bold text-base sm:text-lg tracking-tight leading-tight">CSE-AIML II/II</h1>
+                        <span class="text-[10px] font-semibold uppercase tracking-wider bg-white/20 px-2 py-0.5 rounded-full">2026–27</span>
+                    </div>
+                    <p class="text-xs text-indigo-100">ALIET • 7 Periods/Day Tracker</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button id="install-app-btn" onclick="triggerInstallPrompt()" class="hidden px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition" title="Install App">
+                    <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                    <span>Install</span>
+                </button>
+                <button onclick="openSettingsModal()" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 transition text-white flex items-center gap-1.5 text-xs font-medium" title="Data & Options">
+                    <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Options</span>
+                </button>
+            </div>
+        </div>
     </header>
 
-    <div class="tabs">
-      <button id="tab-daily" class="tab-btn active" onclick="showTab('daily')">Daily 7 Periods</button>
-      <button id="tab-subjects" class="tab-btn" onclick="showTab('subjects')">Subjects</button>
-      <button id="tab-history" class="tab-btn" onclick="showTab('history')">History</button>
+    <!-- Main Container -->
+    <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-5 space-y-5 pb-24">
+
+        <!-- Overall 75% Summary Card -->
+        <section id="summary-card" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-5 transition-all">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2 mb-1">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Overall Attendance</span>
+                        <span id="overall-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">No Data Yet</span>
+                    </div>
+                    <div class="flex items-baseline gap-3">
+                        <span id="overall-percent" class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">0.0%</span>
+                        <span id="overall-fraction" class="text-sm font-medium text-slate-500">0 / 0 periods</span>
+                    </div>
+                </div>
+
+                <!-- Target Filter Toggle -->
+                <div class="flex items-center bg-slate-100 p-1 rounded-xl self-start sm:self-center">
+                    <button id="filter-all-btn" onclick="setSubjectFilter('all')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-white text-indigo-700 shadow-sm">
+                        All Subjects
+                    </button>
+                    <button id="filter-core-btn" onclick="setSubjectFilter('core')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900">
+                        Core Subjects
+                    </button>
+                </div>
+            </div>
+
+            <!-- Progress Bar with 75% Marker -->
+            <div class="mt-4">
+                <div class="relative h-3.5 w-full bg-slate-100 rounded-full overflow-hidden">
+                    <div id="overall-progress-bar" class="h-full bg-indigo-600 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    <!-- 75% Target Line -->
+                    <div class="absolute top-0 bottom-0 left-[75%] w-0.5 bg-slate-900/60 z-10" title="75% Minimum Requirement"></div>
+                </div>
+                <div class="flex justify-between items-center mt-1.5 text-[11px] font-medium text-slate-400">
+                    <span>0%</span>
+                    <span class="text-slate-600 font-semibold pl-16">▲ 75% Target</span>
+                    <span>100%</span>
+                </div>
+            </div>
+
+            <!-- Smart 75% Bunk / Recovery Calculator Banner -->
+            <div id="bunk-calculator-banner" class="mt-4 p-3 rounded-xl bg-indigo-50/80 border border-indigo-100 flex items-start gap-2.5">
+                <i data-lucide="calculator" class="w-4 h-4 text-indigo-600 shrink-0 mt-0.5"></i>
+                <p id="bunk-calculator-text" class="text-xs sm:text-sm text-indigo-950 font-medium leading-relaxed">
+                    Start marking today's 7 periods below to calculate how many classes you can safely skip or need to attend.
+                </p>
+            </div>
+        </section>
+
+        <!-- Navigation Tabs -->
+        <nav class="grid grid-cols-3 gap-2 bg-slate-200/70 p-1 rounded-2xl">
+            <button onclick="switchTab('daily')" id="tab-daily" class="tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition bg-white text-indigo-700 shadow-sm">
+                <i data-lucide="calendar-check" class="w-4 h-4"></i>
+                <span>Daily 7 Periods</span>
+            </button>
+            <button onclick="switchTab('subjects')" id="tab-subjects" class="tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-600 hover:text-slate-900">
+                <i data-lucide="book-open" class="w-4 h-4"></i>
+                <span>Subjects</span>
+            </button>
+            <button onclick="switchTab('history')" id="tab-history" class="tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-600 hover:text-slate-900">
+                <i data-lucide="history" class="w-4 h-4"></i>
+                <span>History</span>
+            </button>
+        </nav>
+
+        <!-- TAB 1: DAILY 7-PERIOD TRACKER -->
+        <section id="view-daily" class="space-y-4">
+            <!-- Date Selector Bar -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center justify-between sm:justify-start gap-2">
+                    <button onclick="changeDate(-1)" class="p-2 rounded-xl border border-slate-200 hover:bg-slate-50 active:scale-95 transition text-slate-600" title="Previous Day">
+                        <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                    </button>
+
+                    <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5">
+                        <i data-lucide="calendar" class="w-4 h-4 text-indigo-600"></i>
+                        <input type="date" id="attendance-date" onchange="onDateInputChange()" class="bg-transparent text-sm font-bold text-slate-800 focus:outline-none cursor-pointer">
+                    </div>
+
+                    <button onclick="changeDate(1)" class="p-2 rounded-xl border border-slate-200 hover:bg-slate-50 active:scale-95 transition text-slate-600" title="Next Day">
+                        <i data-lucide="chevron-right" class="w-5 h-5"></i>
+                    </button>
+
+                    <button onclick="goToToday()" class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition">
+                        Today
+                    </button>
+                </div>
+
+                <div class="flex items-center justify-between sm:justify-end gap-2 border-t sm:border-t-0 pt-2.5 sm:pt-0 border-slate-100">
+                    <span id="day-name-badge" class="text-xs font-extrabold uppercase tracking-wider px-3 py-1.5 rounded-xl bg-indigo-600 text-white">
+                        MONDAY
+                    </span>
+                    <span id="daily-summary-pill" class="text-xs font-semibold text-slate-600 bg-slate-100 px-2.5 py-1.5 rounded-xl">
+                        0/7 Marked
+                    </span>
+                </div>
+            </div>
+
+            <!-- Bulk Actions Bar -->
+            <div id="bulk-actions-bar" class="flex flex-wrap items-center justify-between gap-2 bg-white rounded-2xl shadow-sm border border-slate-200/80 p-3">
+                <span class="text-xs font-semibold text-slate-500 pl-1">Quick Mark All 7 Periods:</span>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="markAllDay('present')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
+                        <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                        All 7 Present
+                    </button>
+                    <button onclick="markAllDay('absent')" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 active:scale-95 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
+                        <i data-lucide="x-circle" class="w-3.5 h-3.5"></i>
+                        All 7 Absent
+                    </button>
+                    <button onclick="markAllDay('cancelled')" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 active:scale-95 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
+                        <i data-lucide="ban" class="w-3.5 h-3.5"></i>
+                        Holiday / No Class
+                    </button>
+                    <button onclick="clearDay()" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold transition" title="Clear markings for this day">
+                        Clear
+                    </button>
+                </div>
+            </div>
+
+            <!-- Periods Container (7 Cards + Lunch Break) -->
+            <div id="periods-list" class="space-y-2.5">
+                <!-- Dynamically rendered -->
+            </div>
+
+            <!-- One explicit save action for the selected day's attendance -->
+            <div id="attendance-save-panel" class="sticky bottom-3 z-20 bg-white/95 backdrop-blur rounded-2xl border border-slate-200 shadow-lg p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div class="min-w-0">
+                    <p id="attendance-save-status" class="text-xs font-bold text-slate-600">No unsaved changes</p>
+                    <p class="text-[11px] text-slate-500">Your markings are saved only when you press Save Attendance.</p>
+                </div>
+                <button id="save-attendance-btn" onclick="saveAttendanceForDay()" disabled
+                    class="w-full sm:w-auto px-5 py-3 rounded-xl bg-indigo-600 text-white text-sm font-extrabold shadow-sm hover:bg-indigo-700 disabled:bg-slate-300 disabled:text-slate-500 disabled:shadow-none disabled:cursor-not-allowed transition">
+                    Save Attendance
+                </button>
+            </div>
+        </section>
+
+        <!-- TAB 2: SUBJECT-WISE BREAKDOWN -->
+        <section id="view-subjects" class="hidden space-y-3">
+            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-base font-bold text-slate-900">Subject-Wise Attendance</h2>
+                    <p class="text-xs text-slate-500">Every lab period counts individually (e.g., 1 ML Lab day = 3 periods).</p>
+                </div>
+                <span class="text-xs font-semibold text-indigo-700 bg-indigo-50 px-3 py-1.5 rounded-xl self-start sm:self-center">
+                    Target: 75.0%
+                </span>
+            </div>
+
+            <div id="subjects-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <!-- Dynamically rendered -->
+            </div>
+        </section>
+
+        <!-- TAB 3: HISTORY LOG -->
+        <section id="view-history" class="hidden space-y-3">
+            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center justify-between">
+                <div>
+                    <h2 class="text-base font-bold text-slate-900">Attendance Log History</h2>
+                    <p class="text-xs text-slate-500">Tap any date to review or edit its 7 periods.</p>
+                </div>
+                <span id="history-count-badge" class="text-xs font-bold bg-slate-100 text-slate-700 px-3 py-1.5 rounded-xl">
+                    0 Days Logged
+                </span>
+            </div>
+
+            <div id="history-list" class="space-y-2.5">
+                <!-- Dynamically rendered -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-all duration-300 z-50 flex items-center gap-2">
+        <i data-lucide="check" class="w-4 h-4 text-emerald-400"></i>
+        <span id="toast-msg">Saved</span>
     </div>
 
-    <!-- Daily View -->
-    <section id="view-daily">
-      <div class="card">
-        <div class="date-row">
-          <div class="date-controls">
-            <button onclick="shiftDate(-1)">Prev</button>
-            <input type="date" id="date-picker" onchange="onPickDate()" />
-            <button onclick="shiftDate(1)">Next</button>
-            <button onclick="jumpToday()">Today</button>
-          </div>
-          <div>
-            <span id="weekday-label" class="day-tag">MONDAY</span>
-            <span id="marked-label" class="period-meta" style="margin-left:6px;">0/7 marked</span>
-          </div>
+    <!-- Options / Data Modal -->
+    <div id="settings-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl border border-slate-200 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="font-bold text-base text-slate-900 flex items-center gap-2">
+                    <i data-lucide="database" class="w-4 h-4 text-indigo-600"></i>
+                    Data & Backup Options
+                </h3>
+                <button onclick="closeSettingsModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="space-y-2.5 text-sm">
+                <button onclick="loadSampleWeek()" class="w-full p-3 rounded-xl border border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100 text-indigo-900 font-semibold flex items-center justify-between transition">
+                    <span class="flex items-center gap-2.5">
+                        <i data-lucide="sparkles" class="w-4 h-4 text-indigo-600"></i>
+                        Load Sample Week (Demo Data)
+                    </span>
+                    <i data-lucide="chevron-right" class="w-4 h-4 text-indigo-400"></i>
+                </button>
+
+                <button onclick="exportCSV()" class="w-full p-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-800 font-semibold flex items-center justify-between transition">
+                    <span class="flex items-center gap-2.5">
+                        <i data-lucide="download" class="w-4 h-4 text-slate-600"></i>
+                        Export Attendance as CSV
+                    </span>
+                    <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+                </button>
+
+                <div class="pt-2 border-t border-slate-100">
+                    <div id="reset-confirm-box" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 space-y-2.5">
+                        <p class="text-xs font-semibold text-rose-800">Are you sure? This will permanently erase all saved attendance records.</p>
+                        <div class="flex items-center gap-2">
+                            <button onclick="confirmResetAll()" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-bold hover:bg-rose-700">Yes, Reset Everything</button>
+                            <button onclick="cancelReset()" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 text-xs font-semibold">Cancel</button>
+                        </div>
+                    </div>
+
+                    <button id="reset-trigger-btn" onclick="promptResetAll()" class="w-full p-3 rounded-xl border border-rose-200 hover:bg-rose-50 text-rose-600 font-semibold flex items-center justify-between transition">
+                        <span class="flex items-center gap-2.5">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            Reset All Attendance Data
+                        </span>
+                        <i data-lucide="chevron-right" class="w-4 h-4 text-rose-300"></i>
+                    </button>
+                </div>
+            </div>
         </div>
-
-        <div class="bulk-row">
-          <button onclick="markAll('present')">All Present</button>
-          <button onclick="markAll('absent')">All Absent</button>
-          <button onclick="markAll('noclass')">All No Class</button>
-          <button onclick="clearDraft()">Clear</button>
-        </div>
-      </div>
-
-      <div id="periods-container"></div>
-    </section>
-
-    <!-- Subjects View -->
-    <section id="view-subjects" class="hidden">
-      <div id="subjects-container" class="subj-grid"></div>
-    </section>
-
-    <!-- History View -->
-    <section id="view-history" class="hidden">
-      <div id="history-container"></div>
-    </section>
-  </div>
-
-  <div class="save-bar">
-    <div class="save-bar-inner">
-      <span id="save-status" class="save-status">No unsaved changes</span>
-      <button id="save-btn" class="btn-primary" onclick="saveDay()" disabled>Save Attendance</button>
     </div>
-  </div>
 
-  <script>
-    const PERIOD_SLOTS = [
-      "09:00 AM – 10:00 AM",
-      "10:00 AM – 10:55 AM",
-      "10:55 AM – 11:50 AM",
-      "12:45 PM – 01:40 PM",
-      "01:40 PM – 02:30 PM",
-      "02:30 PM – 03:20 PM",
-      "03:20 PM – 04:10 PM"
-    ];
-
-    const SUBJECTS = {
-      OT:       { code: "OT",        name: "Optimization Techniques",               faculty: "Ms. M. Vijaya Lakshmi" },
-      PS:       { code: "P&S",       name: "Probability and Statistics",            faculty: "Ms. K. Leela Prasanna" },
-      ML:       { code: "ML",        name: "Machine Learning",                      faculty: "Mr. K. Dhana Raju" },
-      DBMS:     { code: "DBMS",      name: "Database Management Systems",           faculty: "Mr. A. Naga Srinivasa Rao" },
-      DLCO:     { code: "DLCO",      name: "Digital Logic and Computer Organization", faculty: "Mr. M. Ramakrishna" },
-      ML_LAB:   { code: "ML LAB",    name: "Machine Learning Lab",                  faculty: "Mr. K. Dhana Raju" },
-      DBMS_LAB: { code: "DBMS LAB",  name: "Database Management Systems Lab",       faculty: "Mr. A. Naga Srinivasa Rao" },
-      FSD_LAB:  { code: "FSD-1 LAB", name: "Full Stack Development-1",              faculty: "Mrs. V. Munni" },
-      DTI_LAB:  { code: "DT&I LAB",  name: "Design Thinking And Innovation",        faculty: "Mr. B. Raja Sekhar Reddy" },
-      LIB:      { code: "LIB",       name: "Library",                               faculty: "Mrs. B. Jessie Kiranmie" },
-      APT_2:    { code: "APT-2",     name: "Aptitude-2",                            faculty: "Ms. K. Rajya Lakshmi" },
-      APT_1:    { code: "APT-1",     name: "Aptitude-1",                            faculty: "Mr. K. Srinivasa Rao" },
-      ENG:      { code: "ENG",       name: "English",                               faculty: "Mr. Deva Santhanam Pillai" },
-      CODING:   { code: "CODING",    name: "Coding",                                faculty: "Mrs. B. Swathi" }
-    };
-
-    const TIMETABLE = {
-      Monday:    ["DBMS_LAB", "DBMS_LAB", "DBMS_LAB", "OT", "PS", "DTI_LAB", "DTI_LAB"],
-      Tuesday:   ["PS", "DLCO", "OT", "DBMS", "ML_LAB", "ML_LAB", "ML_LAB"],
-      Wednesday: ["ML", "DLCO", "PS", "CODING", "CODING", "CODING", "ML"],
-      Thursday:  ["ML", "PS", "DLCO", "APT_2", "APT_1", "ENG", "DBMS"],
-      Friday:    ["OT", "DBMS", "LIB", "DLCO", "FSD_LAB", "FSD_LAB", "FSD_LAB"],
-      Saturday:  ["DBMS", "ML", "OT", "DBMS", "DLCO", "ML", "PS"]
-    };
-
-    const STORE_KEY = "cse_aiml_2_2_clean_v1";
-
-    let records = loadRecords();
-    let activeDate = todayStr();
-    let draft = {};
-    let dirty = false;
-
-    function todayStr() {
-      const d = new Date();
-      const off = d.getTimezoneOffset() * 60000;
-      return new Date(d.getTime() - off).toISOString().slice(0, 10);
-    }
-
-    function dayName(iso) {
-      const [y, m, d] = iso.split("-").map(Number);
-      const dt = new Date(y, m - 1, d);
-      return ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][dt.getDay()];
-    }
-
-    function loadRecords() {
-      try {
-        const raw = localStorage.getItem(STORE_KEY);
-        const obj = raw ? JSON.parse(raw) : {};
-        return obj && typeof obj === "object" ? obj : {};
-      } catch (_) {
-        return {};
-      }
-    }
-
-    function saveRecords() {
-      localStorage.setItem(STORE_KEY, JSON.stringify(records));
-    }
-
-    function toast(msg) {
-      const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.style.display = "block";
-      clearTimeout(toast._t);
-      toast._t = setTimeout(() => { el.style.display = "none"; }, 2000);
-    }
-
-    function loadDraft() {
-      draft = Object.assign({}, records[activeDate] || {});
-      dirty = false;
-      updateSaveUI();
-    }
-
-    function updateSaveUI() {
-      const status = document.getElementById("save-status");
-      const btn = document.getElementById("save-btn");
-      if (dirty) {
-        status.textContent = "Unsaved changes for " + activeDate;
-        btn.disabled = false;
-      } else {
-        status.textContent = records[activeDate] ? "Saved for " + activeDate : "No unsaved changes";
-        btn.disabled = true;
-      }
-    }
-
-    function setPeriod(p, val) {
-      const key = String(p);
-      draft[key] = draft[key] === val ? undefined : val;
-      if (!draft[key]) delete draft[key];
-      dirty = true;
-      updateSaveUI();
-      renderDaily();
-    }
-
-    function markAll(val) {
-      const day = dayName(activeDate);
-      if (!TIMETABLE[day]) {
-        toast("No classes on Sunday");
-        return;
-      }
-      for (let i = 1; i <= 7; i++) draft[String(i)] = val;
-      dirty = true;
-      updateSaveUI();
-      renderDaily();
-    }
-
-    function clearDraft() {
-      draft = {};
-      dirty = true;
-      updateSaveUI();
-      renderDaily();
-    }
-
-    function saveDay() {
-      const clean = {};
-      for (let i = 1; i <= 7; i++) {
-        const k = String(i);
-        if (draft[k] === "present" || draft[k] === "absent" || draft[k] === "noclass") {
-          clean[k] = draft[k];
-        }
-      }
-      if (Object.keys(clean).length > 0) records[activeDate] = clean;
-      else delete records[activeDate];
-      saveRecords();
-      dirty = false;
-      updateSaveUI();
-      renderSubjects();
-      renderHistory();
-      toast("Saved " + activeDate);
-    }
-
-    function shiftDate(delta) {
-      const [y, m, d] = activeDate.split("-").map(Number);
-      const dt = new Date(y, m - 1, d + delta);
-      const off = dt.getTimezoneOffset() * 60000;
-      activeDate = new Date(dt.getTime() - off).toISOString().slice(0, 10);
-      document.getElementById("date-picker").value = activeDate;
-      loadDraft();
-      renderDaily();
-    }
-
-    function onPickDate() {
-      const v = document.getElementById("date-picker").value;
-      if (!v) return;
-      activeDate = v;
-      loadDraft();
-      renderDaily();
-    }
-
-    function jumpToday() {
-      activeDate = todayStr();
-      document.getElementById("date-picker").value = activeDate;
-      loadDraft();
-      renderDaily();
-    }
-
-    function showTab(name) {
-      ["daily", "subjects", "history"].forEach((t) => {
-        document.getElementById("tab-" + t).classList.toggle("active", t === name);
-        document.getElementById("view-" + t).classList.toggle("hidden", t !== name);
-      });
-      if (name === "subjects") renderSubjects();
-      if (name === "history") renderHistory();
-    }
-
-    function renderDaily() {
-      const day = dayName(activeDate);
-      document.getElementById("weekday-label").textContent = day.toUpperCase();
-
-      let count = 0;
-      for (let i = 1; i <= 7; i++) if (draft[String(i)]) count++;
-      document.getElementById("marked-label").textContent = count + "/7 marked";
-
-      const wrap = document.getElementById("periods-container");
-      const sched = TIMETABLE[day];
-      if (!sched) {
-        wrap.innerHTML = '<div class="card"><p class="period-sub">Sunday — No scheduled periods.</p></div>';
-        return;
-      }
-
-      let html = "";
-      for (let i = 0; i < 7; i++) {
-        const p = i + 1;
-        const code = sched[i];
-        const s = SUBJECTS[code] || { code, name: code, faculty: "" };
-        const st = draft[String(p)];
-        html += `
-          <div class="period-item">
-            <div>
-              <div class="period-meta">Period ${p} • ${PERIOD_SLOTS[i]}</div>
-              <div class="period-title">${s.code} — ${s.name}</div>
-              <div class="period-sub">${s.faculty}</div>
-            </div>
-            <div class="status-group">
-              <button class="st-btn ${st === "present" ? "active-present" : ""}" onclick="setPeriod(${p}, 'present')">Present</button>
-              <button class="st-btn ${st === "absent" ? "active-absent" : ""}" onclick="setPeriod(${p}, 'absent')">Absent</button>
-              <button class="st-btn ${st === "noclass" ? "active-noclass" : ""}" onclick="setPeriod(${p}, 'noclass')">No Class</button>
-            </div>
-          </div>
-        `;
-      }
-      wrap.innerHTML = html;
-    }
-
-    function renderSubjects() {
-      const stats = {};
-      Object.keys(SUBJECTS).forEach((k) => { stats[k] = { p: 0, a: 0, n: 0 }; });
-
-      Object.keys(records).forEach((iso) => {
-        const sched = TIMETABLE[dayName(iso)];
-        if (!sched) return;
-        const dayRec = records[iso] || {};
-        for (let i = 0; i < 7; i++) {
-          const code = sched[i];
-          const st = dayRec[String(i + 1)];
-          if (!stats[code] || !st) continue;
-          if (st === "present") stats[code].p++;
-          else if (st === "absent") stats[code].a++;
-          else if (st === "noclass") stats[code].n++;
-        }
-      });
-
-      const wrap = document.getElementById("subjects-container");
-      wrap.innerHTML = Object.keys(SUBJECTS).map((code) => {
-        const s = SUBJECTS[code];
-        const st = stats[code];
-        const conducted = st.p + st.a;
-        const pct = conducted > 0 ? ((st.p / conducted) * 100).toFixed(1) + "%" : "—";
-        return `
-          <div class="subj-card">
-            <div class="subj-top">
-              <span class="subj-code">${s.code}</span>
-              <span class="subj-pct">${pct}</span>
-            </div>
-            <div class="subj-name">${s.name}</div>
-            <div class="subj-counts">Present: ${st.p} • Absent: ${st.a} • No Class: ${st.n}</div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function renderHistory() {
-      const wrap = document.getElementById("history-container");
-      const keys = Object.keys(records).sort((a, b) => b.localeCompare(a));
-      if (!keys.length) {
-        wrap.innerHTML = '<div class="card"><p class="period-sub">No saved days yet.</p></div>';
-        return;
-      }
-      wrap.innerHTML = keys.map((iso) => {
-        const r = records[iso] || {};
-        let p = 0, a = 0, n = 0;
-        for (let i = 1; i <= 7; i++) {
-          const v = r[String(i)];
-          if (v === "present") p++;
-          else if (v === "absent") a++;
-          else if (v === "noclass") n++;
-        }
-        return `
-          <div class="hist-item">
-            <div>
-              <strong>${iso}</strong> <span class="period-meta">(${dayName(iso)})</span>
-              <div class="period-sub">Present: ${p} • Absent: ${a} • No Class: ${n}</div>
-            </div>
-            <button onclick="openDate('${iso}')">Open</button>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function openDate(iso) {
-      activeDate = iso;
-      document.getElementById("date-picker").value = activeDate;
-      loadDraft();
-      showTab("daily");
-      renderDaily();
-    }
-
-    function exportSimpleCSV() {
-      const lines = ["Date,Day,Period,Subject,Status"];
-      Object.keys(records).sort().forEach((iso) => {
-        const day = dayName(iso);
-        const sched = TIMETABLE[day];
-        if (!sched) return;
-        const r = records[iso] || {};
-        for (let i = 1; i <= 7; i++) {
-          const v = r[String(i)];
-          if (v) lines.push(`${iso},${day},P${i},${sched[i - 1]},${v}`);
-        }
-      });
-      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "attendance-cse-aiml-2-2.csv";
-      a.click();
-      URL.revokeObjectURL(url);
-      toast("CSV downloaded");
-    }
-
-    document.getElementById("date-picker").value = activeDate;
-    loadDraft();
-    renderDaily();
-  </script>
-</body>
-</html>
+    <script>
+        /**
+         * EXACT CSE-AIML II/II (2026-27) ALIET TIMETABLE
+         * Every day (Monday to Saturday) has strictly 7 periods.
+         * Multi-hour labs & blocks are explicitly split into individual periods (P1..P7).
+         */
+        const PERIOD_TIMES = [
+            { num: 1, time: "09:00 AM – 10:00 AM" },
+            { num: 2, time: "10:00 AM – 10:55 AM" },
+            { num: 3, time: "10:55 AM – 11:50 AM" },
+            { num: 4, time: "12:45 PM – 01:40 PM" },
+            { num: 5, time: "01:40 PM – 02:30 PM" },
+            { num: 6, time: "02:30 PM – 03:20 PM" },
+            { num: 7, time: "03:20 PM – 04:10 PM" }
+        ];
+        const SUBJECTS = {
+            "OT":       { code: "OT",       name: "Optimization Techniques",                  faculty: "Ms. M. Vijaya L
