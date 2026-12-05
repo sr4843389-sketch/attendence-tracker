@@ -31,7 +31,6 @@
         }
     </script>
     <style>
-        /* Custom scrollbar for clean mobile & desktop feel */
         ::-webkit-scrollbar {
             width: 6px;
             height: 6px;
@@ -95,7 +94,7 @@
                     </div>
                     <div class="flex items-baseline gap-3">
                         <span id="overall-percent" class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">0.0%</span>
-                        <span id="overall-fraction" class="text-sm font-medium text-slate-500">0 / 0 periods</span>
+                        <span id="overall-fraction" class="text-sm font-medium text-slate-500">0 / 0 held</span>
                     </div>
                 </div>
 
@@ -110,11 +109,34 @@
                 </div>
             </div>
 
+            <!-- Explicit Classes Held, Bunked, Attended & No Class Breakdown -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-4">
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70">
+                    <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Classes Held</p>
+                    <p id="summary-held-count" class="text-lg sm:text-xl font-extrabold text-slate-900 mt-0.5">0</p>
+                    <p class="text-[11px] text-slate-500">Present + Bunked</p>
+                </div>
+                <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-100">
+                    <p class="text-[11px] font-semibold uppercase tracking-wider text-emerald-700">Attended</p>
+                    <p id="summary-present-count" class="text-lg sm:text-xl font-extrabold text-emerald-800 mt-0.5">0</p>
+                    <p class="text-[11px] text-emerald-700/80">Marked Present</p>
+                </div>
+                <div class="p-3 rounded-xl bg-rose-50/80 border border-rose-100">
+                    <p class="text-[11px] font-semibold uppercase tracking-wider text-rose-700">Bunked (Absent)</p>
+                    <p id="summary-bunked-count" class="text-lg sm:text-xl font-extrabold text-rose-800 mt-0.5">0</p>
+                    <p class="text-[11px] text-rose-700/80">Marked Absent</p>
+                </div>
+                <div class="p-3 rounded-xl bg-amber-50/80 border border-amber-100">
+                    <p class="text-[11px] font-semibold uppercase tracking-wider text-amber-700">No Class</p>
+                    <p id="summary-cancelled-count" class="text-lg sm:text-xl font-extrabold text-amber-800 mt-0.5">0</p>
+                    <p class="text-[11px] text-amber-700/80">Excluded from Held</p>
+                </div>
+            </div>
+
             <!-- Progress Bar with 75% Marker -->
             <div class="mt-4">
                 <div class="relative h-3.5 w-full bg-slate-100 rounded-full overflow-hidden">
                     <div id="overall-progress-bar" class="h-full bg-indigo-600 rounded-full transition-all duration-500" style="width: 0%"></div>
-                    <!-- 75% Target Line -->
                     <div class="absolute top-0 bottom-0 left-[75%] w-0.5 bg-slate-900/60 z-10" title="75% Minimum Requirement"></div>
                 </div>
                 <div class="flex justify-between items-center mt-1.5 text-[11px] font-medium text-slate-400">
@@ -124,11 +146,16 @@
                 </div>
             </div>
 
-            <!-- Smart 75% Bunk / Recovery Calculator Banner -->
-            <div id="bunk-calculator-banner" class="mt-4 p-3 rounded-xl bg-indigo-50/80 border border-indigo-100 flex items-start gap-2.5">
-                <i data-lucide="calculator" class="w-4 h-4 text-indigo-600 shrink-0 mt-0.5"></i>
-                <p id="bunk-calculator-text" class="text-xs sm:text-sm text-indigo-950 font-medium leading-relaxed">
-                    Start marking today's 7 periods below to calculate how many classes you can safely skip or need to attend.
+            <!-- Smart 75% Bunk / Recovery Calculator Banner + Formula Details -->
+            <div id="bunk-calculator-banner" class="mt-4 p-3 rounded-xl bg-indigo-50/80 border border-indigo-100 space-y-1.5">
+                <div class="flex items-start gap-2.5">
+                    <i data-lucide="calculator" class="w-4 h-4 text-indigo-600 shrink-0 mt-0.5"></i>
+                    <p id="bunk-calculator-text" class="text-xs sm:text-sm text-indigo-950 font-medium leading-relaxed">
+                        Start marking today's 7 periods below to calculate how many classes you can safely skip or need to attend.
+                    </p>
+                </div>
+                <p id="bunk-formula-text" class="text-[11px] text-indigo-700/90 pl-6 leading-relaxed">
+                    Formula: Attendance % = (Attended ÷ Classes Held) × 100, where Classes Held = Attended + Bunked (No Class is excluded).
                 </p>
             </div>
         </section>
@@ -151,22 +178,18 @@
 
         <!-- TAB 1: DAILY 7-PERIOD TRACKER -->
         <section id="view-daily" class="space-y-4">
-            <!-- Date Selector Bar -->
             <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div class="flex items-center justify-between sm:justify-start gap-2">
                     <button onclick="changeDate(-1)" class="p-2 rounded-xl border border-slate-200 hover:bg-slate-50 active:scale-95 transition text-slate-600" title="Previous Day">
                         <i data-lucide="chevron-left" class="w-5 h-5"></i>
                     </button>
-                    
                     <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5">
                         <i data-lucide="calendar" class="w-4 h-4 text-indigo-600"></i>
                         <input type="date" id="attendance-date" onchange="onDateInputChange()" class="bg-transparent text-sm font-bold text-slate-800 focus:outline-none cursor-pointer">
                     </div>
-
                     <button onclick="changeDate(1)" class="p-2 rounded-xl border border-slate-200 hover:bg-slate-50 active:scale-95 transition text-slate-600" title="Next Day">
                         <i data-lucide="chevron-right" class="w-5 h-5"></i>
                     </button>
-
                     <button onclick="goToToday()" class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition">
                         Today
                     </button>
@@ -182,7 +205,6 @@
                 </div>
             </div>
 
-            <!-- Bulk Actions Bar -->
             <div id="bulk-actions-bar" class="flex flex-wrap items-center justify-between gap-2 bg-white rounded-2xl shadow-sm border border-slate-200/80 p-3">
                 <span class="text-xs font-semibold text-slate-500 pl-1">Quick Mark All 7 Periods:</span>
                 <div class="flex flex-wrap items-center gap-2">
@@ -204,12 +226,8 @@
                 </div>
             </div>
 
-            <!-- Periods Container (7 Cards + Lunch Break) -->
-            <div id="periods-list" class="space-y-2.5">
-                <!-- Dynamically rendered -->
-            </div>
+            <div id="periods-list" class="space-y-2.5"></div>
 
-            <!-- One explicit save action for the selected day's attendance -->
             <div id="attendance-save-panel" class="sticky bottom-3 z-20 bg-white/95 backdrop-blur rounded-2xl border border-slate-200 shadow-lg p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div class="min-w-0">
                     <p id="attendance-save-status" class="text-xs font-bold text-slate-600">No unsaved changes</p>
@@ -227,16 +245,13 @@
             <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
                     <h2 class="text-base font-bold text-slate-900">Subject-Wise Attendance</h2>
-                    <p class="text-xs text-slate-500">Every lab period counts individually (e.g., 1 ML Lab day = 3 periods).</p>
+                    <p class="text-xs text-slate-500">Each card shows Classes Held (Attended + Bunked), Attended, Bunked (Absent), and 75% buffer/recovery.</p>
                 </div>
                 <span class="text-xs font-semibold text-indigo-700 bg-indigo-50 px-3 py-1.5 rounded-xl self-start sm:self-center">
                     Target: 75.0%
                 </span>
             </div>
-
-            <div id="subjects-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <!-- Dynamically rendered -->
-            </div>
+            <div id="subjects-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
         </section>
 
         <!-- TAB 3: HISTORY LOG -->
@@ -250,10 +265,7 @@
                     0 Days Logged
                 </span>
             </div>
-
-            <div id="history-list" class="space-y-2.5">
-                <!-- Dynamically rendered -->
-            </div>
+            <div id="history-list" class="space-y-2.5"></div>
         </section>
 
     </main>
@@ -317,46 +329,43 @@
 
     <script>
         /**
-         * EXACT CSE-AIML II/II (2026-27) ALIET TIMETABLE
-         * Every day (Monday to Saturday) has strictly 7 periods.
-         * Multi-hour labs & blocks are explicitly split into individual periods (P1..P7).
+         * CSE-AIML II/II (2026-27) ALIET TIMETABLE — STRICTLY 7 PERIODS/DAY
          */
         const PERIOD_TIMES = [
-    { num: 1, time: "09:00 AM – 10:00 AM" },
-    { num: 2, time: "10:00 AM – 10:55 AM" },
-    { num: 3, time: "10:55 AM – 11:50 AM" },
-    { num: 4, time: "12:45 PM – 01:40 PM" },
-    { num: 5, time: "01:40 PM – 02:30 PM" },
-    { num: 6, time: "02:30 PM – 03:20 PM" },
-    { num: 7, time: "03:20 PM – 04:10 PM" }
-];
+            { num: 1, time: "09:00 AM – 10:00 AM" },
+            { num: 2, time: "10:00 AM – 10:55 AM" },
+            { num: 3, time: "10:55 AM – 11:50 AM" },
+            { num: 4, time: "12:45 PM – 01:40 PM" },
+            { num: 5, time: "01:40 PM – 02:30 PM" },
+            { num: 6, time: "02:30 PM – 03:20 PM" },
+            { num: 7, time: "03:20 PM – 04:10 PM" }
+        ];
 
-const SUBJECTS = {
-    "OT":       { code: "OT",        name: "Optimization Techniques",               faculty: "Ms. M. Vijaya Lakshmi",      type: "Theory",       isCore: true },
-    "PS":       { code: "P&S",       name: "Probability and Statistics",            faculty: "Ms. K. Leela Prasanna",      type: "Theory",       isCore: true },
-    "ML":       { code: "ML",        name: "Machine Learning",                      faculty: "Mr. K. Dhana Raju",          type: "Theory",       isCore: true },
-    "DBMS":     { code: "DBMS",      name: "Database Management Systems",           faculty: "Mr. A. Naga Srinivasa Rao",  type: "Theory",       isCore: true },
-    "DLCO":     { code: "DLCO",      name: "Digital Logic and Computer Organization", faculty: "Mr. M. Ramakrishna",         type: "Theory",       isCore: true },
-    "ML_LAB":   { code: "ML LAB",    name: "Machine Learning Lab",                  faculty: "Mr. K. Dhana Raju",          type: "Lab",          isCore: true },
-    "DBMS_LAB": { code: "DBMS LAB",  name: "Database Management Systems Lab",       faculty: "Mr. A. Naga Srinivasa Rao",  type: "Lab",          isCore: true },
-    "FSD_LAB":  { code: "FSD-1 LAB", name: "Full Stack Development-1",              faculty: "Mrs. V. Munni",              type: "Lab",          isCore: true },
-    "DTI_LAB":  { code: "DT&I LAB",  name: "Design Thinking And Innovation",        faculty: "Mr. B. Raja Sekhar Reddy",   type: "Activity/Lab", isCore: false },
-    "LIB":      { code: "LIB",       name: "Library",                               faculty: "Mrs. B. Jessie Kiranmie",    type: "Non-Academic", isCore: false },
-    "APT_2":    { code: "APT-2",     name: "Aptitude-2",                            faculty: "Ms. K. Rajya Lakshmi",       type: "Training",     isCore: false },
-    "APT_1":    { code: "APT-1",     name: "Aptitude-1",                            faculty: "Mr. K. Srinivasa Rao",       type: "Training",     isCore: false },
-    "ENG":      { code: "ENG",       name: "English",                               faculty: "Mr. Deva Santhanam Pillai",  type: "Theory",       isCore: false },
-    "CODING":   { code: "CODING",    name: "Coding",                                faculty: "Mrs. B. Swathi",             type: "Lab",          isCore: false }
-};
+        const SUBJECTS = {
+            "OT":       { code: "OT",        name: "Optimization Techniques",               faculty: "Ms. M. Vijaya Lakshmi",      type: "Theory",       isCore: true },
+            "PS":       { code: "P&S",       name: "Probability and Statistics",            faculty: "Ms. K. Leela Prasanna",      type: "Theory",       isCore: true },
+            "ML":       { code: "ML",        name: "Machine Learning",                      faculty: "Mr. K. Dhana Raju",          type: "Theory",       isCore: true },
+            "DBMS":     { code: "DBMS",      name: "Database Management Systems",           faculty: "Mr. A. Naga Srinivasa Rao",  type: "Theory",       isCore: true },
+            "DLCO":     { code: "DLCO",      name: "Digital Logic and Computer Organization", faculty: "Mr. M. Ramakrishna",         type: "Theory",       isCore: true },
+            "ML_LAB":   { code: "ML LAB",    name: "Machine Learning Lab",                  faculty: "Mr. K. Dhana Raju",          type: "Lab",          isCore: true },
+            "DBMS_LAB": { code: "DBMS LAB",  name: "Database Management Systems Lab",       faculty: "Mr. A. Naga Srinivasa Rao",  type: "Lab",          isCore: true },
+            "FSD_LAB":  { code: "FSD-1 LAB", name: "Full Stack Development-1",              faculty: "Mrs. V. Munni",              type: "Lab",          isCore: true },
+            "DTI_LAB":  { code: "DT&I LAB",  name: "Design Thinking And Innovation",        faculty: "Mr. B. Raja Sekhar Reddy",   type: "Activity/Lab", isCore: false },
+            "LIB":      { code: "LIB",       name: "Library",                               faculty: "Mrs. B. Jessie Kiranmie",    type: "Non-Academic", isCore: false },
+            "APT_2":    { code: "APT-2",     name: "Aptitude-2",                            faculty: "Ms. K. Rajya Lakshmi",       type: "Training",     isCore: false },
+            "APT_1":    { code: "APT-1",     name: "Aptitude-1",                            faculty: "Mr. K. Srinivasa Rao",       type: "Training",     isCore: false },
+            "ENG":      { code: "ENG",       name: "English",                               faculty: "Mr. Deva Santhanam Pillai",  type: "Theory",       isCore: false },
+            "CODING":   { code: "CODING",    name: "Coding",                                faculty: "Mrs. B. Swathi",             type: "Lab",          isCore: false }
+        };
 
-const TIMETABLE = {
-    "Monday":    ["DBMS_LAB", "DBMS_LAB", "DBMS_LAB", "OT", "PS", "DTI_LAB", "DTI_LAB", "DTI_LAB"],
-    "Tuesday":   ["PS", "DLCO", "OT", "DBMS", "ML_LAB", "ML_LAB", "ML_LAB", "ML_LAB"],
-    "Wednesday": ["ML", "DLCO", "PS", "CODING", "CODING", "CODING", "ML", "OT"],
-    "Thursday":  ["ML", "P&S", "DLCO", "APT_2", "APT_1", "ENG", "DBMS", "DBMS"],
-    "Friday":    ["OT", "DBMS", "LIB", "DLCO", "FSD_LAB", "FSD_LAB", "FSD_LAB", "FSD_LAB"],
-    "Saturday":  ["DBMS", "ML", "OT", "DBMS", "DLCO", "ML", "PS"]
-};
-        
+        const TIMETABLE = {
+            "Monday":    ["DBMS_LAB", "DBMS_LAB", "DBMS_LAB", "OT", "PS", "DTI_LAB", "DTI_LAB"],
+            "Tuesday":   ["PS", "DLCO", "OT", "DBMS", "ML_LAB", "ML_LAB", "ML_LAB"],
+            "Wednesday": ["ML", "DLCO", "PS", "CODING", "CODING", "CODING", "ML"],
+            "Thursday":  ["ML", "PS", "DLCO", "APT_2", "APT_1", "ENG", "DBMS"],
+            "Friday":    ["OT", "DBMS", "LIB", "DLCO", "FSD_LAB", "FSD_LAB", "FSD_LAB"],
+            "Saturday":  ["DBMS", "ML", "OT", "DBMS", "DLCO", "ML", "PS"]
+        };
 
         const STORAGE_KEY = "aliet_aiml_2_2_attendance_v1";
 
@@ -548,6 +557,43 @@ const TIMETABLE = {
             renderSummaryAndSubjects();
         }
 
+        function buildSeventyFiveGuidance(present, held) {
+            if (held <= 0) {
+                return {
+                    canBunk: 0,
+                    needAttend: 0,
+                    text: "Start marking today's 7 periods below to calculate total classes held, classes bunked, and 75% bunk/recovery numbers.",
+                    formula: "Formula: Attendance % = (Attended ÷ Classes Held) × 100, where Classes Held = Attended + Bunked (No Class is excluded)."
+                };
+            }
+
+            const pct = (present / held) * 100;
+            if (pct >= 75) {
+                const maxBunkMore = Math.floor((present / 0.75) - held);
+                const newHeldIfBunk = held + maxBunkMore;
+                const projectedPct = newHeldIfBunk > 0 ? ((present / newHeldIfBunk) * 100).toFixed(1) : "0.0";
+                return {
+                    canBunk: maxBunkMore,
+                    needAttend: 0,
+                    text: maxBunkMore > 0
+                        ? `Total Held: ${held} | Attended: ${present} | Bunked: ${held - present}. You can bunk up to ${maxBunkMore} more period${maxBunkMore === 1 ? "" : "s"} and stay at ${projectedPct}% (≥ 75%).`
+                        : `Total Held: ${held} | Attended: ${present} | Bunked: ${held - present}. You are right on 75.0%; bunking 1 more period would drop you to ${((present / (held + 1)) * 100).toFixed(1)}%.`,
+                    formula: `Calc: floor((${present} ÷ 0.75) − ${held}) = ${maxBunkMore} safe bunk${maxBunkMore === 1 ? "" : "s"} remaining.`
+                };
+            } else {
+                const neededAttend = Math.ceil((0.75 * held - present) / 0.25);
+                const newPresent = present + neededAttend;
+                const newHeld = held + neededAttend;
+                const projectedPct = ((newPresent / newHeld) * 100).toFixed(1);
+                return {
+                    canBunk: 0,
+                    needAttend: neededAttend,
+                    text: `Total Held: ${held} | Attended: ${present} | Bunked: ${held - present}. Attend the next ${neededAttend} consecutive period${neededAttend === 1 ? "" : "s"} to reach ${projectedPct}% (${newPresent}/${newHeld} held).`,
+                    formula: `Calc: ceil((0.75 × ${held} − ${present}) ÷ 0.25) = ${neededAttend} consecutive class${neededAttend === 1 ? "" : "es"} to attend.`
+                };
+            }
+        }
+
         function computeStats() {
             const perSubject = {};
             Object.keys(SUBJECTS).forEach((code) => {
@@ -578,38 +624,30 @@ const TIMETABLE = {
             });
 
             let totalPresent = 0;
+            let totalBunked = 0;
+            let totalCancelled = 0;
             let totalConducted = 0;
 
             Object.keys(SUBJECTS).forEach((code) => {
                 if (currentSubjectFilter === "core" && !SUBJECTS[code].isCore) return;
                 totalPresent += perSubject[code].present;
+                totalBunked += perSubject[code].absent;
+                totalCancelled += perSubject[code].cancelled;
                 totalConducted += perSubject[code].totalConducted;
             });
 
             const percent = totalConducted > 0 ? (totalPresent / totalConducted) * 100 : 0;
-
-            // 75% bunk / recovery calculation:
-            // If >= 75%: max skips x such that present / (conducted + x) >= 0.75 => x <= (present / 0.75) - conducted
-            // If < 75%: needed classes y such that (present + y) / (conducted + y) >= 0.75 => y >= (0.75 * conducted - present) / 0.25
-            let bunkAdvice = "Start marking today's 7 periods below to calculate how many classes you can safely skip or need to attend.";
-            if (totalConducted > 0) {
-                if (percent >= 75) {
-                    const maxSkips = Math.floor((totalPresent / 0.75) - totalConducted);
-                    bunkAdvice = maxSkips > 0
-                        ? `You are above 75%. You can safely skip up to ${maxSkips} more period${maxSkips === 1 ? "" : "s"} and still stay at or above 75%.`
-                        : "You are right on the 75% threshold. Avoid skipping periods unless needed.";
-                } else {
-                    const neededClasses = Math.ceil((0.75 * totalConducted - totalPresent) / 0.25);
-                    bunkAdvice = `You are below 75%. Attend the next ${neededClasses} consecutive period${neededClasses === 1 ? "" : "s"} to reach 75% attendance.`;
-                }
-            }
+            const guidance = buildSeventyFiveGuidance(totalPresent, totalConducted);
 
             return {
                 perSubject,
                 totalPresent,
+                totalBunked,
+                totalCancelled,
                 totalConducted,
                 percent,
-                bunkAdvice
+                bunkAdvice: guidance.text,
+                bunkFormula: guidance.formula
             };
         }
 
@@ -711,10 +749,17 @@ const TIMETABLE = {
             const badgeEl = document.getElementById("overall-badge");
             const barEl = document.getElementById("overall-progress-bar");
             const adviceEl = document.getElementById("bunk-calculator-text");
+            const formulaEl = document.getElementById("bunk-formula-text");
+
+            document.getElementById("summary-held-count").textContent = String(stats.totalConducted);
+            document.getElementById("summary-present-count").textContent = String(stats.totalPresent);
+            document.getElementById("summary-bunked-count").textContent = String(stats.totalBunked);
+            document.getElementById("summary-cancelled-count").textContent = String(stats.totalCancelled);
 
             pctEl.textContent = stats.percent.toFixed(1) + "%";
-            fracEl.textContent = `${stats.totalPresent} / ${stats.totalConducted} periods`;
+            fracEl.textContent = `${stats.totalPresent} attended / ${stats.totalConducted} held (${stats.totalBunked} bunked)`;
             adviceEl.textContent = stats.bunkAdvice;
+            formulaEl.textContent = stats.bunkFormula;
 
             const clampedWidth = Math.max(0, Math.min(100, stats.percent));
             barEl.style.width = clampedWidth + "%";
@@ -741,6 +786,7 @@ const TIMETABLE = {
                 const s = stats.perSubject[code];
                 const subPct = s.totalConducted > 0 ? (s.present / s.totalConducted) * 100 : 0;
                 const subWidth = Math.max(0, Math.min(100, subPct));
+                const subGuidance = buildSeventyFiveGuidance(s.present, s.totalConducted);
 
                 let pillText = "No Classes";
                 let pillClass = "bg-slate-100 text-slate-600";
@@ -756,6 +802,13 @@ const TIMETABLE = {
                         pillClass = "bg-rose-100 text-rose-800";
                         barColor = "bg-rose-600";
                     }
+                }
+
+                let actionLine = "Mark classes to see 75% bunk or recovery count.";
+                if (s.totalConducted > 0) {
+                    actionLine = subPct >= 75
+                        ? `Safe bunks left: ${subGuidance.canBunk}`
+                        : `Classes needed for 75%: ${subGuidance.needAttend}`;
                 }
 
                 cardsHtml += `
@@ -776,9 +829,24 @@ const TIMETABLE = {
                             <div class="h-full ${barColor} rounded-full transition-all duration-300" style="width: ${subWidth}%"></div>
                         </div>
 
+                        <div class="grid grid-cols-3 gap-1.5 text-center bg-slate-50 rounded-xl p-2 text-[11px]">
+                            <div>
+                                <span class="text-slate-400 block">Held</span>
+                                <strong class="text-slate-800">${s.totalConducted}</strong>
+                            </div>
+                            <div>
+                                <span class="text-slate-400 block">Attended</span>
+                                <strong class="text-emerald-700">${s.present}</strong>
+                            </div>
+                            <div>
+                                <span class="text-slate-400 block">Bunked</span>
+                                <strong class="text-rose-700">${s.absent}</strong>
+                            </div>
+                        </div>
+
                         <div class="flex items-center justify-between text-[11px] font-semibold text-slate-500">
-                            <span>Attended: <strong class="text-slate-800">${s.present}</strong> / ${s.totalConducted}</span>
-                            <span>Absent: <strong class="text-rose-700">${s.absent}</strong> • No Class: ${s.cancelled}</span>
+                            <span>${actionLine}</span>
+                            <span>No Class: ${s.cancelled}</span>
                         </div>
                     </div>
                 `;
@@ -816,14 +884,17 @@ const TIMETABLE = {
                     else if (st === "absent") aCount++;
                     else if (st === "cancelled") cCount++;
                 }
+                const dayHeld = pCount + aCount;
+                const dayPct = dayHeld > 0 ? ((pCount / dayHeld) * 100).toFixed(0) + "%" : "—";
 
                 html += `
                     <button onclick="openDateFromHistory('${d}')" class="w-full text-left bg-white hover:bg-indigo-50/40 rounded-2xl border border-slate-200/80 p-3.5 shadow-xs flex items-center justify-between gap-3 transition">
                         <div>
-                            <p class="text-sm font-bold text-slate-900">${formatDateDisplay(d)}</p>
+                            <p class="text-sm font-bold text-slate-900">${formatDateDisplay(d)} <span class="text-xs font-bold text-indigo-700 ml-1">(${dayPct} held)</span></p>
                             <p class="text-xs text-slate-500 mt-0.5">
-                                <span class="text-emerald-700 font-semibold">${pCount} Present</span> •
-                                <span class="text-rose-700 font-semibold">${aCount} Absent</span> •
+                                <span class="text-slate-700 font-semibold">${dayHeld} Held</span> •
+                                <span class="text-emerald-700 font-semibold">${pCount} Attended</span> •
+                                <span class="text-rose-700 font-semibold">${aCount} Bunked</span> •
                                 <span class="text-amber-700 font-semibold">${cCount} No Class</span>
                             </p>
                         </div>
@@ -946,7 +1017,8 @@ const TIMETABLE = {
                 }
             });
 
-            const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8;" });
+            const blob = new Blob([rows.join("
+")], { type: "text/csv;charset=utf-8;" });
             const url = URL.createObjectURL(blob);
             const a = document.createElement("a");
             a.href = url;
@@ -958,7 +1030,6 @@ const TIMETABLE = {
             showToast("CSV exported.");
         }
 
-        // PWA Install Prompt handling
         window.addEventListener("beforeinstallprompt", (e) => {
             e.preventDefault();
             deferredInstallPrompt = e;
@@ -982,7 +1053,6 @@ const TIMETABLE = {
             showToast("App installed on device.");
         });
 
-        // Register Service Worker for offline app-shell caching
         if ("serviceWorker" in navigator) {
             window.addEventListener("load", () => {
                 navigator.serviceWorker.register("./sw.js").catch((err) => {
@@ -991,7 +1061,6 @@ const TIMETABLE = {
             });
         }
 
-        // Initialize app
         document.getElementById("attendance-date").value = currentDateStr;
         loadDraftForDate(currentDateStr);
         renderAll();
