@@ -322,38 +322,41 @@
          * Multi-hour labs & blocks are explicitly split into individual periods (P1..P7).
          */
         const PERIOD_TIMES = [
-            { num: 1, time: "09:00 AM – 10:00 AM" },
-            { num: 2, time: "10:00 AM – 10:55 AM" },
-            { num: 3, time: "10:55 AM – 11:50 AM" },
-            { num: 4, time: "12:45 PM – 01:40 PM" },
-            { num: 5, time: "01:40 PM – 02:30 PM" },
-            { num: 6, time: "02:30 PM – 03:20 PM" },
-            { num: 7, time: "03:20 PM – 04:10 PM" }
-        ];
+    { num: 1, time: "09:00 AM – 10:00 AM" },
+    { num: 2, time: "10:00 AM – 10:55 AM" },
+    { num: 3, time: "10:55 AM – 11:50 AM" },
+    { num: 4, time: "12:45 PM – 01:40 PM" },
+    { num: 5, time: "01:40 PM – 02:30 PM" },
+    { num: 6, time: "02:30 PM – 03:20 PM" },
+    { num: 7, time: "03:20 PM – 04:10 PM" }
+];
 
-        const SUBJECTS = {
-            "OT":       { code: "OT",       name: "Optimization Techniques",                  faculty: "Ms. M. Vijaya Lakshmi",     type: "Theory", isCore: true },
-            "PS":       { code: "P&S",      name: "Probability and Statistics",               faculty: "Ms. K. Leela Prasanna",     type: "Theory", isCore: true },
-            "ML":       { code: "ML",       name: "Machine Learning",                         faculty: "Mr. K. Dhana Raju",         type: "Theory", isCore: true },
-            "DBMS":     { code: "DBMS",     name: "Database Management Systems",              faculty: "Mr. A. Naga Srinivasa Rao", type: "Theory", isCore: true },
-            "DLCO":     { code: "DLCO",     name: "Digital Logic & Computer Organization",    faculty: "Mr. M. Ramakrishna",        type: "Theory", isCore: true },
-            "ML_LAB":   { code: "ML LAB",   name: "Machine Learning Lab",                     faculty: "Mr. K. Dhana Raju",         type: "Lab",    isCore: true },
-            "DBMS_LAB": { code: "DBMS LAB", name: "Database Management Systems Lab",          faculty: "Mr. A. Naga Srinivasa Rao", type: "Lab",    isCore: true },
-            "FSD_LAB":  { code: "FSD-1 LAB",name: "Full Stack Development-1 Lab",             faculty: "Mr. M. Nageswara Rao",      type: "Lab",    isCore: true },
-            "DTI":      { code: "DTI",      name: "Design Thinking & Innovation",             faculty: "Mr. P. Rajendra Prasad",    type: "Activity/Lab", isCore: false },
-            "LIBRARY":  { code: "LIBRARY",  name: "Library",                                  faculty: "Department Faculty",        type: "Non-Academic", isCore: false },
-            "SPORTS":   { code: "SPORTS",   name: "Sports / Physical Education",              faculty: "Physical Director",         type: "Non-Academic", isCore: false },
-            "COUNSEL":  { code: "COUNSEL",  name: "Counseling / Mentoring",                   faculty: "Class Mentor",              type: "Non-Academic", isCore: false }
-        };
+const SUBJECTS = {
+    "OT":       { code: "OT",        name: "Optimization Techniques",               faculty: "Ms. M. Vijaya Lakshmi",      type: "Theory",       isCore: true },
+    "PS":       { code: "P&S",       name: "Probability and Statistics",            faculty: "Ms. K. Leela Prasanna",      type: "Theory",       isCore: true },
+    "ML":       { code: "ML",        name: "Machine Learning",                      faculty: "Mr. K. Dhana Raju",          type: "Theory",       isCore: true },
+    "DBMS":     { code: "DBMS",      name: "Database Management Systems",           faculty: "Mr. A. Naga Srinivasa Rao",  type: "Theory",       isCore: true },
+    "DLCO":     { code: "DLCO",      name: "Digital Logic and Computer Organization", faculty: "Mr. M. Ramakrishna",         type: "Theory",       isCore: true },
+    "ML_LAB":   { code: "ML LAB",    name: "Machine Learning Lab",                  faculty: "Mr. K. Dhana Raju",          type: "Lab",          isCore: true },
+    "DBMS_LAB": { code: "DBMS LAB",  name: "Database Management Systems Lab",       faculty: "Mr. A. Naga Srinivasa Rao",  type: "Lab",          isCore: true },
+    "FSD_LAB":  { code: "FSD-1 LAB", name: "Full Stack Development-1",              faculty: "Mrs. V. Munni",              type: "Lab",          isCore: true },
+    "DTI_LAB":  { code: "DT&I LAB",  name: "Design Thinking And Innovation",        faculty: "Mr. B. Raja Sekhar Reddy",   type: "Activity/Lab", isCore: false },
+    "LIB":      { code: "LIB",       name: "Library",                               faculty: "Mrs. B. Jessie Kiranmie",    type: "Non-Academic", isCore: false },
+    "APT_2":    { code: "APT-2",     name: "Aptitude-2",                            faculty: "Ms. K. Rajya Lakshmi",       type: "Training",     isCore: false },
+    "APT_1":    { code: "APT-1",     name: "Aptitude-1",                            faculty: "Mr. K. Srinivasa Rao",       type: "Training",     isCore: false },
+    "ENG":      { code: "ENG",       name: "English",                               faculty: "Mr. Deva Santhanam Pillai",  type: "Theory",       isCore: false },
+    "CODING":   { code: "CODING",    name: "Coding",                                faculty: "Mrs. B. Swathi",             type: "Lab",          isCore: false }
+};
 
-        const TIMETABLE = {
-            "Monday":    ["OT", "PS", "ML", "DBMS", "DLCO", "COUNSEL", "SPORTS"],
-            "Tuesday":   ["ML_LAB", "ML_LAB", "ML_LAB", "PS", "OT", "DBMS", "DLCO"],
-            "Wednesday": ["DLCO", "DBMS", "ML", "FSD_LAB", "FSD_LAB", "FSD_LAB", "LIBRARY"],
-            "Thursday":  ["DBMS_LAB", "DBMS_LAB", "DBMS_LAB", "ML", "DBMS", "PS", "OT"],
-            "Friday":    ["PS", "OT", "DLCO", "DTI", "DTI", "ML", "DBMS"],
-            "Saturday":  ["DBMS", "ML", "DLCO", "PS", "OT", "LIBRARY", "SPORTS"]
-        };
+const TIMETABLE = {
+    "Monday":    ["DBMS_LAB", "DBMS_LAB", "DBMS_LAB", "OT", "PS", "DTI_LAB", "DTI_LAB", "DTI_LAB"],
+    "Tuesday":   ["PS", "DLCO", "OT", "DBMS", "ML_LAB", "ML_LAB", "ML_LAB", "ML_LAB"],
+    "Wednesday": ["ML", "DLCO", "PS", "CODING", "CODING", "CODING", "ML", "OT"],
+    "Thursday":  ["ML", "P&S", "DLCO", "APT_2", "APT_1", "ENG", "DBMS", "DBMS"],
+    "Friday":    ["OT", "DBMS", "LIB", "DLCO", "FSD_LAB", "FSD_LAB", "FSD_LAB", "FSD_LAB"],
+    "Saturday":  ["DBMS", "ML", "OT", "DBMS", "DLCO", "ML", "PS"]
+};
+        
 
         const STORAGE_KEY = "aliet_aiml_2_2_attendance_v1";
 
